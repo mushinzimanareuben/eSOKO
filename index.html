@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eSOKO-KAYONZA | E-Commerce</title>
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <header>
+        <div class="container nav-container">
+            <div class="logo">eSOKO<span>KAYONZA</span> <span style="font-size: 0.8rem; color: #929aab; font-weight: 400; margin-left: 0.5rem; text-transform: lowercase;">v5.0.1</span></div>
+            <nav id="main-nav">
+                <span id="user-display" style="margin-right: 1rem; font-weight: 600;"></span>
+                <button class="btn btn-secondary" onclick="document.getElementById('add-product-modal').style.display='flex'">
+                    <i class="fas fa-plus"></i> Add Product
+                </button>
+                <button id="admin-logout-btn" class="btn btn-secondary" onclick="adminLogout()" style="display: none; background: #ff4444; color: white; margin-left: 0.5rem;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Role Switcher (Demo Only) -->
+        <div class="role-switcher">
+            <button class="role-btn active" id="btn-buyer" onclick="setRole('buyer')">Buyer</button>
+            <button class="role-btn" id="btn-admin" onclick="setRole('admin')">Super Admin</button>
+        </div>
+
+        <!-- Buyer View -->
+        <section id="buyer-section" class="fade-in">
+            <div style="padding: 4rem 0; text-align: center;">
+                <h1 style="font-size: 3.5rem; margin-bottom: 1rem;">Welcome to eSOKO</h1>
+                <p style="color: var(--accent-gray); font-size: 1.2rem; max-width: 600px; margin: 0 auto;">
+                    Quality products at your fingertips. Browse, add, and shop with ease.
+                </p>
+            </div>
+
+            <div id="product-list" class="dashboard-grid">
+                <!-- Products will be injected here -->
+            </div>
+
+            <!-- Quick Payment Guide for Buyers -->
+            <div class="product-card" style="margin-top: 4rem; background: var(--primary-dark); color: var(--white);">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                    <i class="fas fa-bolt" style="font-size: 2rem; color: #ffd700;"></i>
+                    <h2 style="color: var(--white); margin: 0;">How to Pay Automatically</h2>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem;">
+                    <div>
+                        <p style="opacity: 0.8; font-size: 0.9rem;">Option 1: Mobile Money</p>
+                        <p style="font-size: 1.2rem; font-weight: 700; cursor: pointer; color: #ffd700;" onclick="handlePayment('+250 785 037 571', 'Mobile Money')">+250 785 037 571</p>
+                    </div>
+                    <div>
+                        <p style="opacity: 0.8; font-size: 0.9rem;">Option 2: Momo Pay (Quick Code)</p>
+                        <p style="font-size: 1.2rem; font-weight: 700; cursor: pointer; color: #ffd700;" onclick="handlePayment('*182*8*1*2003113#', 'Momo Pay')">*182*8*1*2003113#</p>
+                    </div>
+                </div>
+                <p style="margin-top: 1.5rem; font-size: 0.8rem; opacity: 0.6;">*Once paid, send a screenshot or transaction ID to the Admin via WhatsApp.</p>
+            </div>
+        </section>
+
+        <!-- Admin View -->
+        <section id="admin-section" class="fade-in" style="display: none;">
+            <div style="padding: 4rem 0;">
+                <h1 style="font-size: 2.5rem; margin-bottom: 2rem;">Admin Dashboard</h1>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <!-- Purchase Requests & Messages -->
+                    <div class="product-card">
+                        <h3><i class="fas fa-envelope"></i> Purchase Requests & Messages</h3>
+                        <div id="purchase-requests" style="margin-top: 1.5rem; max-height: 300px; overflow-y: auto;">
+                            <p style="color: var(--accent-gray);">No recent messages.</p>
+                        </div>
+                    </div>
+
+                    <!-- Admin & Access -->
+                    <div class="product-card">
+                        <h3><i class="fas fa-users-cog"></i> Admin & Access</h3>
+                        <div style="margin-top: 1.5rem;">
+                            <h4>User Approvals</h4>
+                            <div id="user-approvals" style="margin-top: 1rem; margin-bottom: 2rem;">
+                                <p style="color: var(--accent-gray);">All users approved.</p>
+                            </div>
+                            
+                            <hr style="margin: 1rem 0; border: 0; border-top: 1px solid var(--bg-secondary);">
+                            
+                            <h4>Add Another Admin</h4>
+                            <form onsubmit="addAdmin(event)" style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                                <input type="text" id="new-admin-name" required placeholder="Admin Name">
+                                <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem;">Add</button>
+                            </form>
+                            <div id="admin-list-display" style="margin-top: 1rem;">
+                                <!-- Admin list injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card" style="margin-top: 2rem;">
+                    <h3><i class="fas fa-history"></i> Payment History</h3>
+                    <div id="payment-history" style="margin-top: 1.5rem; max-height: 300px; overflow-y: auto;">
+                        <p style="color: var(--accent-gray);">No recent payments.</p>
+                    </div>
+                </div>
+
+                <div class="product-card" style="margin-top: 2rem;">
+                    <h3><i class="fas fa-wallet"></i> System Payment Details</h3>
+                    <div style="display: flex; gap: 2rem; margin-top: 1rem;">
+                        <p><strong>Phone:</strong> +250 785 037 571</p>
+                        <p><strong>Momo Pay:</strong> *182*8*1*2003113#</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <div id="add-product-modal" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 3000; align-items: center; justify-content: center;">
+        <div class="product-card" style="width: 100%; max-width: 500px; position: relative;">
+            <button onclick="this.parentElement.parentElement.style.display='none'" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            <h2 style="margin-bottom: 1.5rem;">Add New Product</h2>
+            <form id="add-product-form">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="prod-name" required placeholder="e.g. Premium Coffee">
+                </div>
+                <div class="form-group">
+                    <label>Price (RWF)</label>
+                    <input type="number" id="prod-price" required placeholder="e.g. 5000">
+                </div>
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="text" id="prod-image" placeholder="Paste image URL here">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Post Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="admin-login-modal" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 5000; align-items: center; justify-content: center;">
+        <div class="product-card" style="width: 100%; max-width: 400px;">
+            <button onclick="this.parentElement.parentElement.style.display='none'" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            <h2 style="margin-bottom: 1.5rem; text-align: center;">Admin Login</h2>
+            <form onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label>Admin Email</label>
+                    <input type="email" id="admin-email" required placeholder="mushinzimanareuben@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="admin-pass" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Verify & Enter</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="reg-modal" class="modal-overlay" style="display: flex; position: fixed; inset: 0; background: var(--primary-dark); z-index: 4000; align-items: center; justify-content: center;">
+        <div class="product-card" style="width: 100%; max-width: 400px; text-align: center;">
+            <div class="logo" style="margin-bottom: 2rem; font-size: 2rem;">eSOKO<span>KAYONZA</span></div>
+            <h2 style="margin-bottom: 1rem;">Identify Yourself</h2>
+            <form id="reg-form">
+                <div class="form-group">
+                    <input type="text" id="first-name" required placeholder="First Name" style="margin-bottom: 1rem;">
+                    <input type="text" id="last-name" required placeholder="Last Name">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Enter Shop</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
